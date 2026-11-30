@@ -38,6 +38,8 @@ model User {
   parentLinks         ParentStudent[] @relation("ParentLinks")
   studentLinks        ParentStudent[] @relation("StudentLinks")
   generatedCodes      LinkingCode[] @relation("GeneratedCodes")
+  consent             StudentConsent?
+  subjects            Subject[]
 }
 
 model ParentStudent {
@@ -66,4 +68,46 @@ model LinkingCode {
   created_at  DateTime @default(now())
   student     User     @relation("GeneratedCodes", fields: [student_id], references: [id], onDelete: Cascade)
   @@index([student_id])
+}
+enum ChapterStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model StudentConsent {
+  id                   Int      @id @default(autoincrement())
+  student_id           Int      @unique
+  share_with_parent    Boolean  @default(false)
+  phone_usage_tracking Boolean  @default(false)
+  created_at           DateTime @default(now())
+  updated_at           DateTime @default(now()) @updatedAt
+  student              User     @relation(fields: [student_id], references: [id], onDelete: Cascade)
+}
+
+model Subject {
+  id            Int       @id @default(autoincrement())
+  student_id    Int
+  name          String
+  ai_project_id String?   @unique
+  progress      Int       @default(0)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now()) @updatedAt
+  student       User      @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  chapters      Chapter[]
+
+  @@index([student_id])
+}
+
+model Chapter {
+  id         Int           @id @default(autoincrement())
+  subject_id Int
+  title      String
+  status     ChapterStatus @default(NOT_STARTED)
+  order      Int           @default(0)
+  created_at DateTime      @default(now())
+  updated_at DateTime      @default(now()) @updatedAt
+  subject    Subject       @relation(fields: [subject_id], references: [id], onDelete: Cascade)
+
+  @@index([subject_id])
 }

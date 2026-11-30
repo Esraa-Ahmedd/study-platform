@@ -14,6 +14,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
 import { LinkingModule } from './linking/linking.module.js';
+import { ConsentModule } from './consent/consent.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -21,7 +22,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-   ThrottlerModule.forRoot([
+    ThrottlerModule.forRoot([
       {
         ttl: 900000,
         limit: 5,
@@ -30,7 +31,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     UsersModule,
     AuthModule,
-      LinkingModule,
+    LinkingModule,
+    ConsentModule,
   ],
 
   controllers: [AppController],
@@ -48,7 +50,5 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useClass: RolesGuard,
     },
   ],
-
 })
 export class AppModule {}
-
