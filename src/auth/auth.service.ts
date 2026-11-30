@@ -113,8 +113,6 @@ async login(loginDto:LoginDto){
 // CHANGE PASSWORD
 
 async changePassword(userId: number, dto: ChangePasswordDto) {
-
-  // Find user
   const user = await this.prismaService.user.findUnique({
     where: {
       id: userId,

@@ -1,4 +1,5 @@
 
+//insure user in db
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
@@ -7,10 +8,7 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(
-    private configService: ConfigService,
-    private prisma: PrismaService,
-  ) {
+  constructor(private configService: ConfigService,private prisma: PrismaService,) {
     const secret = configService.get<string>('JWT_SECRET');
 
     if (!secret) {

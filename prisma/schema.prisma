@@ -11,6 +11,8 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+//authentication
+
 
 enum Role {
   PARENT
@@ -26,27 +28,29 @@ enum LinkStatus {
 }
 
 model User {
-  id                  Int           @id @default(autoincrement())
+  id                  Int             @id @default(autoincrement())
   first_name          String
   last_name           String
   age                 Int?
-  email               String        @unique
+  email               String          @unique
   password            String
   role                Role
-  created_at          DateTime      @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  created_at          DateTime        @default(now())
+  updated_at          DateTime        @default(now()) @updatedAt
   parentLinks         ParentStudent[] @relation("ParentLinks")
   studentLinks        ParentStudent[] @relation("StudentLinks")
-  generatedCodes      LinkingCode[] @relation("GeneratedCodes")
+  generatedCodes      LinkingCode[]   @relation("GeneratedCodes")
+subjects Subject[]
+
 }
 
 model ParentStudent {
-  id          Int        @id @default(autoincrement())
+  id          Int        @id   @default(autoincrement())
   parent_id   Int
   student_id  Int
   status      LinkStatus @default(PENDING)
   created_at  DateTime   @default(now())
- updated_at DateTime @default(now()) @updatedAt
+ updated_at  DateTime    @default(now()) @updatedAt
   parent      User       @relation("ParentLinks", fields: [parent_id], references: [id], onDelete: Cascade)
   student     User       @relation("StudentLinks", fields: [student_id], references: [id], onDelete: Cascade)
   @@unique([parent_id, student_id])
@@ -67,3 +71,46 @@ model LinkingCode {
   student     User     @relation("GeneratedCodes", fields: [student_id], references: [id], onDelete: Cascade)
   @@index([student_id])
 }
+//subjects
+
+
+model Subject{
+  card_id Int @id @default(autoincrement())
+  name String
+    created_at  DateTime @default(now())
+     updated_at  DateTime    @default(now()) @updatedAt
+       student_id Int
+    student User @relation(fields:[student_id],references:[id],onDelete: Cascade)
+  chapters   Chapter[]
+  @@unique([student_id, name])
+    
+}
+
+model Chapter{
+  id Int @id @default(autoincrement())
+  name String
+  created_at  DateTime @default(now())
+ updated_at DateTime @default(now()) @updatedAt
+materials Material[]
+     subject_id Int
+   subject Subject @relation(fields:[subject_id],references:[card_id], onDelete: Cascade)
+   @@index([subject_id])
+}
+enum MaterialType {
+  PDF
+  VIDEO
+  NOTE
+  IMAGE
+}
+model Material{
+ id Int @id @default(autoincrement())
+  name String 
+    created_at  DateTime   @default(now())
+   updated_at DateTime @default(now()) @updatedAt
+    type     MaterialType
+file_url String
+    chapter_id Int
+  chapter Chapter @relation(fields:[chapter_id],references:[id],onDelete: Cascade)
+   @@index([chapter_id])
+}
+
