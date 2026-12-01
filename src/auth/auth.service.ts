@@ -179,6 +179,7 @@ await this.prismaService.user.update({
         email: true,
         age: true,
         role: true,
+        ai_project_id: true,
       
       },
     });

@@ -29,6 +29,7 @@ enum LinkStatus {
 
 model User {
   id                  Int             @id @default(autoincrement())
+  ai_project_id  Int?   @unique
   first_name          String
   last_name           String
   age                 Int?
