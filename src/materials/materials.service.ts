@@ -118,10 +118,13 @@ async findAll(chapterId: number, studentId: number) {
   async remove(materialId: number, studentId: number) {
   await this.findOne(materialId, studentId);
 
-    return await this.prismaService.material.delete({
+     await this.prismaService.material.delete({
       where: {
         id: materialId,
       },
     });
+      return {
+    message: 'Material deleted successfully',
+  };
   }
 }

@@ -99,7 +99,6 @@ materials Material[]
 enum MaterialType {
   PDF
   VIDEO
-  NOTE
   IMAGE
 }
 model Material{

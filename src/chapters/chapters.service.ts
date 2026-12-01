@@ -109,12 +109,15 @@ where:{
  async remove(chapterId: number, studentId: number) {
 await this.findOne(chapterId, studentId);
 
-   return this.prismaService.chapter.delete({
+    this.prismaService.chapter.delete({
 
       where: {
         id: chapterId,
       },
     });
+          return {
+    message: 'chapter deleted successfully',
+  };
   }
  }
 

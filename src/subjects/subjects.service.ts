@@ -89,7 +89,9 @@ findAll(studentId: number) {
     student_id: studentId
   }
  })
-   return subject
+   return {
+       message: 'subject deleted successfully',
+   }
     }
   catch (error) {
       if (
