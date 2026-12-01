@@ -15,6 +15,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from './auth/guards/roles.guard.js';
 import { LinkingModule } from './linking/linking.module.js';
 import { ConsentModule } from './consent/consent.module.js';
+import { SubjectsModule } from './subjects/subjects.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -33,6 +34,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AuthModule,
     LinkingModule,
     ConsentModule,
+    SubjectsModule,
   ],
 
   controllers: [AppController],
