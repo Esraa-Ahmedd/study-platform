@@ -28,17 +28,15 @@ return await this.prismaService.subject.create({
 
   }
 
- findAll(studentId: number) {
-
-    return  this.prismaService.subject.findMany({
-      where: {
-        student_id: studentId,
-      },
-      orderBy: {
-        created_at: 'desc',
-      },
-    });
-  
+findAll(studentId: number) {
+  return this.prismaService.subject.findMany({
+    where: {
+      student_id: studentId,
+    },
+    orderBy: {
+      created_at: 'desc',
+    },
+  });
 }
 
   async findOne(cardId:number,studentId:number) {
@@ -85,12 +83,13 @@ return await this.prismaService.subject.create({
   }
  async remove(cardId:number,studentId:number) {
     try{
- return await this.prismaService.subject.delete({
+ const subject= await this.prismaService.subject.delete({
   where:{
     card_id:cardId,
     student_id: studentId
   }
  })
+   return subject
     }
   catch (error) {
       if (
@@ -102,5 +101,6 @@ return await this.prismaService.subject.create({
 
       throw error;
     }
+  
  }
 }

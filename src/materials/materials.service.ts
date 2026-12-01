@@ -1,8 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {  Injectable, NotFoundException } from '@nestjs/common';
 import { CreateMaterialDto } from './dto/create-material.dto.js';
 import { UpdateMaterialDto } from './dto/update-material.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-
+import { Prisma } from '../generated/prisma/client.js';
 @Injectable()
 export class MaterialsService {
   constructor(private prismaService: PrismaService) {}
@@ -28,7 +28,7 @@ export class MaterialsService {
     }
 
     // Create Material
-    return this.prismaService.material.create({
+    return await this.prismaService.material.create({
       data: {
         name: createMaterialDto.name,
         type: createMaterialDto.type,
@@ -38,24 +38,35 @@ export class MaterialsService {
     });
   }
 
-  // Get all Materials
-  findAll(chapterId: number, studentId: number) {
-    return this.prismaService.material.findMany({
-      where: {
-        chapter_id: chapterId,
-        chapter: {
-          subject: {
-            student_id: studentId,
-          },
-        },
+
+async findAll(chapterId: number, studentId: number) {
+  const chapter = await this.prismaService.chapter.findFirst({
+    where: {
+      id: chapterId,
+      subject: {
+        student_id: studentId,
       },
-      orderBy: {
-        created_at: 'desc',
-      },
-    });
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  if (!chapter) {
+    throw new NotFoundException('Chapter not found');
   }
 
-  // Get one Material
+  return this.prismaService.material.findMany({
+    where: {
+      chapter_id: chapter.id,
+    },
+    orderBy: {
+      created_at: 'desc',
+    },
+  });
+}
+
+  
   async findOne(materialId: number, studentId: number) {
     const material = await this.prismaService.material.findFirst({
       where: {
@@ -75,15 +86,14 @@ export class MaterialsService {
     return material;
   }
 
-  // Update Material
-  async update(
-    materialId: number,
-    studentId: number,
-    updateMaterialDto: UpdateMaterialDto,
-  ) {
+
+  async update(materialId: number,studentId: number,updateMaterialDto: UpdateMaterialDto) {
+    try{
+
+    
     await this.findOne(materialId, studentId);
 
-    return this.prismaService.material.update({
+    return await this.prismaService.material.update({
       where: {
         id: materialId,
       },
@@ -92,12 +102,23 @@ export class MaterialsService {
       },
     });
   }
+        catch(error){
+     if (error instanceof Prisma.PrismaClientKnownRequestError) {
+            if (error.code === 'P2025') {
+              throw new NotFoundException('material not found');
+        }
+        
+          }
+      
+       throw error;
+        }
+  }
 
-  // Delete Material
+  
   async remove(materialId: number, studentId: number) {
-    await this.findOne(materialId, studentId);
+  await this.findOne(materialId, studentId);
 
-    return this.prismaService.material.delete({
+    return await this.prismaService.material.delete({
       where: {
         id: materialId,
       },

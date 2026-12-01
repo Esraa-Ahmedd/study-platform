@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {  Injectable, NotFoundException } from '@nestjs/common';
 import { CreateChapterDto } from './dto/create-chapter.dto.js';
 import { UpdateChapterDto } from './dto/update-chapter.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
 @Injectable()
 export class ChaptersService {
     constructor(private prismaService:PrismaService){}
@@ -31,19 +32,29 @@ export class ChaptersService {
   }
 
 
- findAll(subjectId: number, studentId: number) {
-    return  this.prismaService.chapter.findMany({
- where:{
-  subject_id: subjectId,
-  subject:{
-     student_id: studentId,
+async findAll(subjectId: number, studentId: number) {
+  const subject = await this.prismaService.subject.findFirst({
+    where: {
+      card_id: subjectId,
+      student_id: studentId,
+    },
+    select: {
+      card_id: true,
+    },
+  });
+
+  if (!subject) {
+    throw new NotFoundException('Subject not found');
   }
- },
-      orderBy: {
-        created_at: 'desc',
-      },
-    });
-  
+
+  return this.prismaService.chapter.findMany({
+    where: {
+      subject_id: subject.card_id,
+    },
+    orderBy: {
+      created_at: 'desc',
+    },
+  });
 }
 
   async findOne(chapterId: number, studentId: number) {
@@ -66,8 +77,11 @@ where:{
   }
 
   async update(chapterId: number,studentId: number, updateChapterDto: UpdateChapterDto) {
+    try{
+
+    
   await this.findOne(chapterId, studentId)
-  return this.prismaService.chapter.update({
+  return await this.prismaService.chapter.update({
     where: {
       id: chapterId,
     },
@@ -75,6 +89,17 @@ where:{
       ...updateChapterDto,
     },
   });
+}
+     catch(error){
+   if (error instanceof Prisma.PrismaClientKnownRequestError) {
+          if (error.code === 'P2025') {
+            throw new NotFoundException('chapter not found');
+      }
+     
+        }
+    
+     throw error;
+      }
 
 
  
@@ -82,7 +107,8 @@ where:{
 
   
  async remove(chapterId: number, studentId: number) {
-   await this.findOne(chapterId, studentId);
+await this.findOne(chapterId, studentId);
+
    return this.prismaService.chapter.delete({
 
       where: {
