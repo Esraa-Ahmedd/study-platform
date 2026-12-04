@@ -16,7 +16,7 @@ import { RolesGuard } from './auth/guards/roles.guard.js';
 import { LinkingModule } from './linking/linking.module.js';
 import { SubjectsModule } from './subjects/subjects.module.js';
 import { ChaptersModule } from './chapters/chapters.module.js';
-import { MaterialsModule } from '../../study-platform/src/materials/materials.module.js';
+import { MaterialsModule } from './materials/materials.module.js';
 import { StorageModule } from './storage/storage.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
