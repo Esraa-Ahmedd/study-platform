@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  ParseIntPipe,
+  Query,
+} from '@nestjs/common';
 import { ChaptersService } from './chapters.service.js';
 import { CreateChapterDto } from './dto/create-chapter.dto.js';
 import { UpdateChapterDto } from './dto/update-chapter.dto.js';
@@ -12,27 +22,45 @@ export class ChaptersController {
   constructor(private readonly chaptersService: ChaptersService) {}
 
   @Post()
-  create(@Body() createChapterDto: CreateChapterDto,@CurrentUser() user: { id: number }) {
-    return this.chaptersService.create(createChapterDto,user.id);
+  create(
+    @Body() createChapterDto: CreateChapterDto,
+    @CurrentUser() user: { id: number },
+  ) {
+    return this.chaptersService.create(createChapterDto, user.id);
   }
 
   @Get()
-  findAll(   @Query('subjectId', ParseIntPipe) subjectId: number,@CurrentUser() user: { id: number }) {
-    return this.chaptersService.findAll(subjectId,user.id);
+  findAll(
+    @Query('subjectId', ParseIntPipe) subjectId: number,
+    @CurrentUser() user: { id: number },
+  ) {
+    return this.chaptersService.findAll(subjectId, user.id);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string,@CurrentUser() user: { id: number }) {
-    return this.chaptersService.findOne(+id,user.id);
+  findOne(@Param('id') id: string, @CurrentUser() user: { id: number }) {
+    return this.chaptersService.findOne(+id, user.id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string,@CurrentUser() user: { id: number }, @Body() updateChapterDto: UpdateChapterDto) {
-    return this.chaptersService.update(+id,user.id, updateChapterDto);
+  update(
+    @Param('id') id: string,
+    @CurrentUser() user: { id: number },
+    @Body() updateChapterDto: UpdateChapterDto,
+  ) {
+    return this.chaptersService.update(+id, user.id, updateChapterDto);
+  }
+
+  @Patch(':id/toggle')
+  toggleComplete(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser() user: { id: number },
+  ) {
+    return this.chaptersService.toggleComplete(id, user.id);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string,@CurrentUser() user: { id: number }) {
-    return this.chaptersService.remove(+id,user.id);
+  remove(@Param('id') id: string, @CurrentUser() user: { id: number }) {
+    return this.chaptersService.remove(+id, user.id);
   }
 }

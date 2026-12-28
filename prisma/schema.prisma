@@ -42,7 +42,8 @@ model User {
   studentLinks        ParentStudent[] @relation("StudentLinks")
   generatedCodes      LinkingCode[]   @relation("GeneratedCodes")
 subjects Subject[]
-
+studyPlans StudyPlan[]
+quiz_scores QuizScore[]
 }
 
 model ParentStudent {
@@ -83,6 +84,7 @@ model Subject{
        student_id Int
     student User @relation(fields:[student_id],references:[id],onDelete: Cascade)
   chapters   Chapter[]
+  quiz_scores QuizScore[]
   @@unique([student_id, name])
     
 }
@@ -90,6 +92,8 @@ model Subject{
 model Chapter{
   id Int @id @default(autoincrement())
   name String
+  is_completed Boolean   @default(false)
+completed_at DateTime?
   created_at  DateTime @default(now())
  updated_at DateTime @default(now()) @updatedAt
 materials Material[]
@@ -114,3 +118,37 @@ file_url String
    @@index([chapter_id])
 }
 
+model StudyPlan {
+  id          Int       @id @default(autoincrement())
+  user_id     Int
+  name        String
+  note        String?   @db.Text
+  exams       Json?
+  plan        Json
+  preferences Json?
+  start_date  DateTime? @db.Date
+  end_date    DateTime? @db.Date
+  is_active   Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @default(now()) @updatedAt
+
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("study_plans")
+}
+
+model QuizScore {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  score      Float
+  max_score  Float
+  created_at DateTime @default(now())
+
+  student User    @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subject_id], references: [card_id], onDelete: Cascade)
+
+  @@index([student_id])
+  @@index([subject_id])
+}
