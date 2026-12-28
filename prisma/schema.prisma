@@ -90,6 +90,8 @@ model Subject{
 model Chapter{
   id Int @id @default(autoincrement())
   name String
+  is_completed Boolean   @default(false)
+completed_at DateTime?
   created_at  DateTime @default(now())
  updated_at DateTime @default(now()) @updatedAt
 materials Material[]
