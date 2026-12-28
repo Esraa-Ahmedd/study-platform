@@ -18,6 +18,7 @@ import { SubjectsModule } from './subjects/subjects.module.js';
 import { ChaptersModule } from './chapters/chapters.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
 import { StorageModule } from './storage/storage.module.js';
+import { StudyPlansModule } from './study-plans/study-plans.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -25,7 +26,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-   ThrottlerModule.forRoot([
+    ThrottlerModule.forRoot([
       {
         ttl: 900000,
         limit: 5,
@@ -34,11 +35,12 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     UsersModule,
     AuthModule,
-      LinkingModule,
-      SubjectsModule,
-      ChaptersModule,
-      MaterialsModule,
-      StorageModule,
+    LinkingModule,
+    SubjectsModule,
+    ChaptersModule,
+    MaterialsModule,
+    StorageModule,
+    StudyPlansModule,
   ],
 
   controllers: [AppController],
@@ -56,7 +58,5 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useClass: RolesGuard,
     },
   ],
-
 })
 export class AppModule {}
-

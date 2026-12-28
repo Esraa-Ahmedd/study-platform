@@ -42,7 +42,7 @@ model User {
   studentLinks        ParentStudent[] @relation("StudentLinks")
   generatedCodes      LinkingCode[]   @relation("GeneratedCodes")
 subjects Subject[]
-
+studyPlans StudyPlan[]
 }
 
 model ParentStudent {
@@ -114,3 +114,22 @@ file_url String
    @@index([chapter_id])
 }
 
+model StudyPlan {
+  id          Int       @id @default(autoincrement())
+  user_id     Int
+  name        String
+  note        String?   @db.Text
+  exams       Json?
+  plan        Json
+  preferences Json?
+  start_date  DateTime? @db.Date
+  end_date    DateTime? @db.Date
+  is_active   Boolean   @default(false)
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @default(now()) @updatedAt
+
+  user        User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("study_plans")
+}
