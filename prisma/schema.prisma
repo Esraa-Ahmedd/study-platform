@@ -43,6 +43,7 @@ model User {
   generatedCodes      LinkingCode[]   @relation("GeneratedCodes")
 subjects Subject[]
 studyPlans StudyPlan[]
+quiz_scores QuizScore[]
 }
 
 model ParentStudent {
@@ -83,6 +84,7 @@ model Subject{
        student_id Int
     student User @relation(fields:[student_id],references:[id],onDelete: Cascade)
   chapters   Chapter[]
+  quiz_scores QuizScore[]
   @@unique([student_id, name])
     
 }
@@ -134,4 +136,19 @@ model StudyPlan {
 
   @@index([user_id])
   @@map("study_plans")
+}
+
+model QuizScore {
+  id         Int      @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  score      Float
+  max_score  Float
+  created_at DateTime @default(now())
+
+  student User    @relation(fields: [student_id], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subject_id], references: [card_id], onDelete: Cascade)
+
+  @@index([student_id])
+  @@index([subject_id])
 }

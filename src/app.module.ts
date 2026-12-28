@@ -19,6 +19,7 @@ import { ChaptersModule } from './chapters/chapters.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { StudyPlansModule } from './study-plans/study-plans.module.js';
+import { QuizScoresModule } from './quiz-scores/quiz-scores.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -41,6 +42,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     MaterialsModule,
     StorageModule,
     StudyPlansModule,
+    QuizScoresModule,
   ],
 
   controllers: [AppController],
